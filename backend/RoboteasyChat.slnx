@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RoboteasyChat.Api/RoboteasyChat.Api.csproj" />
+    <Project Path="src/RoboteasyChat.Application/RoboteasyChat.Application.csproj" />
+    <Project Path="src/RoboteasyChat.Domain/RoboteasyChat.Domain.csproj" />
+    <Project Path="src/RoboteasyChat.Infrastructure/RoboteasyChat.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RoboteasyChat.Application.IntegrationTests/RoboteasyChat.Application.IntegrationTests.csproj" />
+    <Project Path="tests/RoboteasyChat.Application.UnitTests/RoboteasyChat.Application.UnitTests.csproj" />
+    <Project Path="tests/RoboteasyChat.Domain.UnitTests/RoboteasyChat.Domain.UnitTests.csproj" />
+    <Project Path="tests/RoboteasyChat.Tests.Utils/RoboteasyChat.Tests.Utils.csproj" />
+  </Folder>
+</Solution>
