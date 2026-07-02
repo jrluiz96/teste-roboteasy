@@ -77,9 +77,6 @@ export const useChatStore = defineStore('chat', {
 
       if (isIncoming) {
         if (this.activeUserId === otherUserId) {
-          // Already looking at this conversation — tell the server (and, through
-          // it, the sender) that the message was seen immediately, instead of
-          // waiting for the reader to leave and reopen the conversation.
           this.markAsReadRealtime(otherUserId)
         } else {
           this.unreadByUser = { ...this.unreadByUser, [otherUserId]: true }
@@ -92,10 +89,7 @@ export const useChatStore = defineStore('chat', {
     async markAsReadRealtime(senderUserId) {
       try {
         await getConnection().invoke('MarkAsRead', senderUserId)
-      } catch {
-        // Best-effort only; worst case the messages get marked read next time the
-        // conversation is (re)opened.
-      }
+      } catch {}
     },
 
     markMessagesRead(readByUserId, readAt) {
@@ -115,9 +109,7 @@ export const useChatStore = defineStore('chat', {
     async notifyTyping(recipientUserId) {
       try {
         await getConnection().invoke('Typing', recipientUserId)
-      } catch {
-        // Best-effort only; a missed "typing" ping isn't worth surfacing to the user.
-      }
+      } catch {}
     },
 
     receiveTyping(fromUserId) {

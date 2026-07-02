@@ -8,10 +8,6 @@ using Xunit;
 
 namespace RoboteasyChat.Tests.Utils;
 
-/// <summary>
-/// Boots the real API host (Program.cs, migrations, seed) against a disposable SQL
-/// Server instance running in a container, instead of mocking the database.
-/// </summary>
 public sealed class RoboteasyChatApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly MsSqlContainer _sqlContainer = new MsSqlBuilder().Build();
@@ -20,8 +16,6 @@ public sealed class RoboteasyChatApiFactory : WebApplicationFactory<Program>, IA
     {
         await _sqlContainer.StartAsync();
 
-        // Force the host to boot now (applies migrations + seed) instead of lazily
-        // on the first request, so failures surface immediately in test setup.
         _ = CreateClient();
     }
 

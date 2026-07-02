@@ -1,5 +1,3 @@
-using RoboteasyChat.Application.Common.Responses;
-
 namespace RoboteasyChat.Api.Common;
 
 [ApiController]

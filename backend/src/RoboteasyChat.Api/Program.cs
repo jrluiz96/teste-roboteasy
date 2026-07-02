@@ -1,6 +1,5 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using RoboteasyChat.Application;
@@ -33,8 +32,6 @@ builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        // Keep claim types exactly as issued (e.g. "sub") instead of ASP.NET Core's
-        // default remapping to long ClaimTypes.* URIs.
         options.MapInboundClaims = false;
 
         options.TokenValidationParameters = new TokenValidationParameters
@@ -49,8 +46,6 @@ builder.Services
             ClockSkew = TimeSpan.Zero,
         };
 
-        // SignalR sends the JWT via the querystring (browsers cannot set custom
-        // headers during the WebSocket handshake), so read it from there too.
         options.Events = new JwtBearerEvents
         {
             OnMessageReceived = context =>
@@ -132,5 +127,4 @@ app.MapHealthChecks("/health");
 
 app.Run();
 
-// Exposed so WebApplicationFactory<Program> can bootstrap this app in integration tests.
 public partial class Program;

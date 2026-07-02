@@ -1,5 +1,4 @@
 using System.IdentityModel.Tokens.Jwt;
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using RoboteasyChat.Application.Messages.Commands.MarkMessagesAsRead;
@@ -33,9 +32,6 @@ public sealed class ChatHub(IMediator mediator) : Hub
         await Clients.Group(recipientUserId.ToString()).SendAsync("UserTyping", senderUserId);
     }
 
-    // Invoked by the client when it receives a message for a conversation that's
-    // already open, so the sender's checkmarks flip to "read" immediately instead
-    // of only when the reader later re-opens the conversation.
     public async Task MarkAsRead(Guid senderUserId)
     {
         var readerUserIdClaim = Context.User?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;

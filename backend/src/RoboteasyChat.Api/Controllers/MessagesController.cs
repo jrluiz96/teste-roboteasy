@@ -9,9 +9,6 @@ public sealed record SendMessageRequest(string? Message);
 [Authorize]
 public sealed class MessagesController(IMediator mediator) : BaseController(mediator)
 {
-    // The sender is always the authenticated user, resolved from the JWT via
-    // ICurrentUserService inside the handler — there is no senderUserId in the
-    // route, since it would just be a client-supplied value we'd have to ignore.
     [HttpPost("{recipientUserId:guid}")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
