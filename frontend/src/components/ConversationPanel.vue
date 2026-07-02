@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useChatStore } from '@/stores/chat'
 import MessageBubble from '@/components/MessageBubble.vue'
@@ -13,6 +13,7 @@ const auth = useAuthStore()
 const chat = useChatStore()
 const loading = ref(true)
 const messagesEnd = ref(null)
+const isOtherTyping = computed(() => chat.isTyping(props.userId))
 
 function scrollToBottom() {
   nextTick(() => {
@@ -33,6 +34,10 @@ async function loadConversation() {
 async function handleSend(text) {
   await chat.sendMessage(text)
   scrollToBottom()
+}
+
+function handleTyping() {
+  chat.notifyTyping(props.userId)
 }
 
 watch(
@@ -65,7 +70,10 @@ onMounted(loadConversation)
         <div ref="messagesEnd" />
       </template>
     </div>
+    <div v-if="isOtherTyping" class="px-4 pb-1 text-caption text-medium-emphasis font-italic">
+      {{ chat.activeUser?.name || 'Usuário' }} está digitando...
+    </div>
     <v-divider />
-    <MessageInput @send="handleSend" />
+    <MessageInput @send="handleSend" @typing="handleTyping" />
   </div>
 </template>

@@ -5,4 +5,5 @@ public sealed record MessageDto(
     Guid SenderUserId,
     Guid RecipientUserId,
     string Content,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    DateTime? ReadAt);

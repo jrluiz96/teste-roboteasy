@@ -8,8 +8,15 @@ using RoboteasyChat.Infrastructure;
 using RoboteasyChat.Infrastructure.Persistence;
 using RoboteasyChat.Infrastructure.Realtime;
 using RoboteasyChat.Infrastructure.Security;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseSerilog((context, services, configuration) => configuration
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext()
+    .WriteTo.Console());
 
 builder.Services.AddControllers();
 builder.Services.AddHttpContextAccessor();
@@ -17,6 +24,7 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddHealthChecks().AddDbContextCheck<ChatDbContext>();
 
 var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
     ?? throw new InvalidOperationException("Seção 'Jwt' não configurada.");
@@ -108,6 +116,8 @@ using (var scope = app.Services.CreateScope())
     await DatabaseSeeder.SeedAsync(context, passwordHasher);
 }
 
+app.UseSerilogRequestLogging();
+
 app.UseSwagger();
 app.UseSwaggerUI();
 
@@ -118,6 +128,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapHub<ChatHub>("/hubs/chat");
+app.MapHealthChecks("/health");
 
 app.Run();
 

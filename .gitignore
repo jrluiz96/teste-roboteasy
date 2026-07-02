@@ -2,6 +2,7 @@
 backend/**/bin/
 backend/**/obj/
 backend/**/.vs/
+backend/**/TestResults/
 *.user
 
 # Node / Vue

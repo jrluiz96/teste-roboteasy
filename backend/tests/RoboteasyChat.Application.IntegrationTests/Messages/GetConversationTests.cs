@@ -39,6 +39,21 @@ public sealed class GetConversationTests(RoboteasyChatApiFactory factory)
     }
 
     [Fact]
+    public async Task Should_Expose_ReadAt_On_Messages_Once_Read()
+    {
+        var userA = await TestUserFactory.CreateAndLoginAsync(_api);
+        var userB = await TestUserFactory.CreateAndLoginAsync(_api);
+
+        var sent = await _api.SendMessageAsync(userB.Id, new SendMessageRequest("Oi B!"), userA.AccessToken);
+        sent.Content!.ReadAt.Should().BeNull();
+
+        await _api.GetConversationAsync(userA.Id, userB.AccessToken);
+
+        var conversation = await _api.GetConversationAsync(userB.Id, userA.AccessToken);
+        conversation.Content!.Single(m => m.Id == sent.Content.Id).ReadAt.Should().NotBeNull();
+    }
+
+    [Fact]
     public async Task Should_Return_Unauthorized_Without_Token()
     {
         var userB = await TestUserFactory.CreateAndLoginAsync(_api);

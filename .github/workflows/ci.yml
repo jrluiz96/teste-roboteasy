@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (build + test)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore
+        run: dotnet restore RoboteasyChat.slnx
+        working-directory: backend
+
+      - name: Build
+        run: dotnet build RoboteasyChat.slnx --no-restore --configuration Release
+        working-directory: backend
+
+      # Application.IntegrationTests spins up a real SQL Server via Testcontainers,
+      # which needs a Docker daemon — already available on ubuntu-latest runners.
+      - name: Test
+        run: dotnet test RoboteasyChat.slnx --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
+        working-directory: backend
+
+      - name: Publish test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: backend/**/TestResults/**/*.trx
+
+  frontend:
+    name: Frontend (build)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+        working-directory: frontend
+
+      - name: Build
+        run: npm run build
+        working-directory: frontend

@@ -19,8 +19,18 @@ function formatTime(dateString) {
       max-width="70%"
     >
       <div class="text-body-2" style="white-space: pre-wrap">{{ props.message.content }}</div>
-      <div class="text-caption text-right mt-1" :class="isOwn ? 'text-white' : 'text-medium-emphasis'" style="opacity: 0.8">
-        {{ formatTime(props.message.createdAt) }}
+      <div
+        class="d-flex align-center justify-end mt-1 ga-1"
+        :class="isOwn ? 'text-white' : 'text-medium-emphasis'"
+        style="opacity: 0.8"
+      >
+        <span class="text-caption">{{ formatTime(props.message.createdAt) }}</span>
+        <v-icon
+          v-if="isOwn"
+          :icon="props.message.readAt ? 'mdi-check-all' : 'mdi-check'"
+          size="16"
+          :color="props.message.readAt ? 'lightblue' : undefined"
+        />
       </div>
     </v-sheet>
   </div>

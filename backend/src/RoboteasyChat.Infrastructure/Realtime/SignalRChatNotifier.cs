@@ -18,4 +18,13 @@ public sealed class SignalRChatNotifier(IHubContext<ChatHub> hubContext) : IChat
     {
         await hubContext.Clients.All.SendAsync("UsersChanged", cancellationToken);
     }
+
+    public async Task NotifyMessagesReadAsync(
+        Guid readerUserId,
+        Guid senderUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var payload = new MessagesReadDto(readerUserId, DateTime.UtcNow);
+        await hubContext.Clients.Group(senderUserId.ToString()).SendAsync("MessagesRead", payload, cancellationToken);
+    }
 }

@@ -36,7 +36,8 @@ public sealed class SendMessageCommandHandler(
             message.SenderUserId,
             message.RecipientUserId,
             message.Content,
-            message.CreatedAt);
+            message.CreatedAt,
+            message.ReadAt);
 
         await notifier.NotifyMessageAsync(dto, cancellationToken);
 
