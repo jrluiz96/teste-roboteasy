@@ -48,6 +48,7 @@ async function handleSubmit() {
                 variant="outlined"
                 autofocus
                 required
+                data-testid="name-input"
               />
               <v-text-field
                 v-model="login"
@@ -55,6 +56,7 @@ async function handleSubmit() {
                 prepend-inner-icon="mdi-account"
                 variant="outlined"
                 required
+                data-testid="login-input"
               />
               <v-text-field
                 v-model="password"
@@ -63,14 +65,22 @@ async function handleSubmit() {
                 prepend-inner-icon="mdi-lock"
                 variant="outlined"
                 required
+                data-testid="password-input"
               />
-              <v-alert v-if="errorMessage" type="error" density="compact" class="mb-4">
+              <v-alert v-if="errorMessage" type="error" density="compact" class="mb-4" data-testid="register-error">
                 {{ errorMessage }}
               </v-alert>
-              <v-alert v-if="successMessage" type="success" density="compact" class="mb-4">
+              <v-alert v-if="successMessage" type="success" density="compact" class="mb-4" data-testid="register-success">
                 {{ successMessage }}
               </v-alert>
-              <v-btn type="submit" color="primary" block size="large" :loading="loading">
+              <v-btn
+                type="submit"
+                color="primary"
+                block
+                size="large"
+                :loading="loading"
+                data-testid="register-submit"
+              >
                 Cadastrar
               </v-btn>
             </v-form>

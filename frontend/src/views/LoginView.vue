@@ -44,6 +44,7 @@ async function handleSubmit() {
                 variant="outlined"
                 autofocus
                 required
+                data-testid="login-input"
               />
               <v-text-field
                 v-model="password"
@@ -52,18 +53,28 @@ async function handleSubmit() {
                 prepend-inner-icon="mdi-lock"
                 variant="outlined"
                 required
+                data-testid="password-input"
               />
-              <v-alert v-if="errorMessage" type="error" density="compact" class="mb-4">
+              <v-alert v-if="errorMessage" type="error" density="compact" class="mb-4" data-testid="login-error">
                 {{ errorMessage }}
               </v-alert>
-              <v-btn type="submit" color="primary" block size="large" :loading="loading">
+              <v-btn
+                type="submit"
+                color="primary"
+                block
+                size="large"
+                :loading="loading"
+                data-testid="login-submit"
+              >
                 Entrar
               </v-btn>
             </v-form>
           </v-card-text>
           <v-card-actions class="justify-center pb-6">
             <span class="text-body-2">Não tem uma conta?</span>
-            <v-btn variant="text" color="primary" :to="{ name: 'register' }">Cadastrar-se</v-btn>
+            <v-btn variant="text" color="primary" :to="{ name: 'register' }" data-testid="go-to-register">
+              Cadastrar-se
+            </v-btn>
           </v-card-actions>
         </v-card>
       </v-col>

@@ -137,6 +137,18 @@ Pré-requisito: Docker em execução (os testes de integração sobem um contain
 
 O container do SQL Server é compartilhado entre todas as classes de teste da mesma coleção (`ICollectionFixture`), então ele sobe uma única vez por execução — cada teste usa logins aleatórios para não colidir com dados de outros testes.
 
+### E2E (Playwright)
+
+```bash
+docker-compose up --build -d --wait   # sobe a stack inteira e espera os 3 serviços ficarem saudáveis
+cd e2e
+npm install
+npx playwright install chromium       # só na primeira vez
+npm test
+```
+
+`e2e/` é um projeto Playwright independente (não faz parte do `frontend/`, já que testa o sistema como um todo — front, back e banco juntos) usando o test runner oficial (`@playwright/test`), com seletores estáveis via atributos `data-testid` no frontend em vez de texto/CSS frágil. Os cenários cobrem exatamente os fluxos validados manualmente durante o desenvolvimento: cadastro/login/logout, guarda de rotas, listagem de usuários atualizando ao vivo, mensagens em tempo real, indicador de mensagem não lida, confirmação de leitura (✓✓) e indicador de "digitando..." — sempre com dois navegadores/usuários simultâneos de verdade, não simulados.
+
 ## Estrutura do frontend
 
 ```
@@ -160,6 +172,7 @@ Além do escopo original do desafio:
 - **Confirmação de leitura por mensagem (✓✓)**: cada mensagem enviada mostra um único check (enviada) ou check duplo azul (lida), no estilo WhatsApp. As mensagens são marcadas como lidas em dois momentos — ao abrir a conversa (`GET /api/users/message/{recipientUserId}`) e, se a conversa já estiver aberta quando a mensagem chega, imediatamente via o método `MarkAsRead` do hub do SignalR (sem precisar sair e voltar da tela). Os dois caminhos usam o mesmo `MarkMessagesAsReadCommand` e notificam o remetente em tempo real (evento `MessagesRead`) — o check muda sozinho, sem o remetente precisar recarregar a tela.
 - **Indicador de "digitando..."**: ao digitar, o cliente invoca o método `Typing` diretamente no hub do SignalR (`ChatHub.Typing`), que repassa o evento `UserTyping` só para o destinatário. O indicador some sozinho depois de alguns segundos sem digitação.
 - **Emojis no chat**: seletor de emojis embutido no campo de mensagem (`EmojiPicker.vue`), sem depender de bibliotecas externas pesadas.
-- **Healthcheck**: `GET /health` (via `Microsoft.Extensions.Diagnostics.HealthChecks`, checando a conexão com o `ChatDbContext`) é usado pelo `docker-compose` para só subir o frontend depois que o backend estiver realmente pronto para receber requisições.
+- **Healthcheck**: `GET /health` (via `Microsoft.Extensions.Diagnostics.HealthChecks`, checando a conexão com o `ChatDbContext`) é usado pelo `docker-compose` para só subir o frontend depois que o backend estiver realmente pronto para receber requisições. O frontend também tem healthcheck próprio (`wget` no Nginx), então `docker compose up --wait` só libera quando a stack inteira está de pé — é o que o CI usa antes de rodar os testes E2E.
 - **Logging estruturado**: Serilog no lugar do logger padrão do ASP.NET Core, com `UseSerilogRequestLogging()` registrando cada requisição HTTP (método, rota, status, tempo de resposta) de forma consistente.
-- **CI**: workflow do GitHub Actions (`.github/workflows/ci.yml`) builda e roda a suíte completa de testes (incluindo os testes de integração com Testcontainers) a cada push/PR, e builda o frontend separadamente.
+- **Testes E2E com Playwright**: suíte independente em `e2e/` cobrindo os fluxos completos (auth, mensagens em tempo real, confirmação de leitura, "digitando...") com múltiplos navegadores reais — veja a seção [Testes](#testes).
+- **CI**: workflow do GitHub Actions (`.github/workflows/ci.yml`) com 3 jobs — build+teste do backend (incluindo os testes de integração com Testcontainers), build do frontend, e a suíte E2E completa (sobe a stack via `docker-compose` e roda o Playwright contra ela) — tudo a cada push/PR.

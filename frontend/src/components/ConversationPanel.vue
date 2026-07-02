@@ -66,11 +66,16 @@ onMounted(loadConversation)
           :key="message.id"
           :message="message"
           :is-own="message.senderUserId === auth.user.id"
+          data-testid="message-bubble"
         />
         <div ref="messagesEnd" />
       </template>
     </div>
-    <div v-if="isOtherTyping" class="px-4 pb-1 text-caption text-medium-emphasis font-italic">
+    <div
+      v-if="isOtherTyping"
+      class="px-4 pb-1 text-caption text-medium-emphasis font-italic"
+      data-testid="typing-indicator"
+    >
       {{ chat.activeUser?.name || 'Usuário' }} está digitando...
     </div>
     <v-divider />

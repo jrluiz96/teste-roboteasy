@@ -16,7 +16,7 @@ function select(emoji) {
 <template>
   <v-menu :close-on-content-click="false" location="top">
     <template #activator="{ props: menuProps }">
-      <v-btn icon="mdi-emoticon-outline" variant="text" v-bind="menuProps" />
+      <v-btn icon="mdi-emoticon-outline" variant="text" data-testid="emoji-button" v-bind="menuProps" />
     </template>
     <v-sheet class="pa-2" width="256">
       <div class="d-flex flex-wrap">
@@ -26,6 +26,7 @@ function select(emoji) {
           variant="text"
           size="small"
           class="text-h6"
+          data-testid="emoji-option"
           @click="select(emoji)"
         >
           {{ emoji }}

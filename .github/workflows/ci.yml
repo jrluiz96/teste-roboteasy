@@ -28,8 +28,6 @@ jobs:
         run: dotnet build RoboteasyChat.slnx --no-restore --configuration Release
         working-directory: backend
 
-      # Application.IntegrationTests spins up a real SQL Server via Testcontainers,
-      # which needs a Docker daemon — already available on ubuntu-latest runners.
       - name: Test
         run: dotnet test RoboteasyChat.slnx --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
         working-directory: backend
@@ -61,3 +59,50 @@ jobs:
       - name: Build
         run: npm run build
         working-directory: frontend
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Start stack
+        run: docker compose up --build -d --wait
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install E2E dependencies
+        run: npm install
+        working-directory: e2e
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+        working-directory: e2e
+
+      - name: Run E2E tests
+        run: npm test
+        working-directory: e2e
+        env:
+          BASE_URL: http://localhost:8080
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: e2e/playwright-report/
+          retention-days: 7
+
+      - name: Docker compose logs
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v

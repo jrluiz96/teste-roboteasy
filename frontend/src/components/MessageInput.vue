@@ -46,9 +46,16 @@ async function handleSend() {
       density="comfortable"
       hide-details
       autofocus
+      data-testid="message-input"
       @input="handleInput"
       @keydown.enter.exact.prevent="handleSend"
     />
-    <v-btn icon="mdi-send" color="primary" :loading="sending" @click="handleSend" />
+    <v-btn
+      icon="mdi-send"
+      color="primary"
+      :loading="sending"
+      data-testid="send-button"
+      @click="handleSend"
+    />
   </v-form>
 </template>

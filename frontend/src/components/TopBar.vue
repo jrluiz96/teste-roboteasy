@@ -22,7 +22,7 @@ async function handleLogout() {
   <v-app-bar color="primary" density="comfortable">
     <v-app-bar-title>{{ title }}</v-app-bar-title>
     <v-spacer />
-    <span class="text-body-2 mr-3">{{ auth.user?.name }}</span>
-    <v-btn icon="mdi-logout" @click="handleLogout" title="Sair" />
+    <span class="text-body-2 mr-3" data-testid="current-user-name">{{ auth.user?.name }}</span>
+    <v-btn icon="mdi-logout" @click="handleLogout" title="Sair" data-testid="logout-button" />
   </v-app-bar>
 </template>

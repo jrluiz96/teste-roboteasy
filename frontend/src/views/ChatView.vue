@@ -48,12 +48,14 @@ onMounted(async () => {
         </div>
         <v-divider />
         <div class="flex-grow-1 overflow-y-auto">
-          <v-list v-if="chat.users.length" lines="two" nav>
+          <v-list v-if="chat.users.length" lines="two" nav data-testid="user-list">
             <v-list-item
               v-for="user in chat.users"
               :key="user.id"
               :active="user.id === props.userId"
               :subtitle="user.login"
+              data-testid="user-list-item"
+              :data-login="user.login"
               @click="selectUser(user.id)"
             >
               <template #title>
@@ -65,7 +67,12 @@ onMounted(async () => {
                 </v-avatar>
               </template>
               <template #append>
-                <v-chip :color="user.logged ? 'green' : 'grey'" size="small" variant="flat">
+                <v-chip
+                  :color="user.logged ? 'green' : 'grey'"
+                  size="small"
+                  variant="flat"
+                  data-testid="user-status-chip"
+                >
                   {{ user.logged ? 'online' : 'offline' }}
                 </v-chip>
               </template>
