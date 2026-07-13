@@ -1,77 +1,111 @@
-# **📌 Desafio Técnico – Desenvolvedor Full Stack**
-## **Objetivo**
-Criar um **chat em tempo real** com autenticação de usuários, listagem de usuários disponíveis e trocas de mensagens.
+# Roboteasy
 
-## 📌 Como Participar
-1. **Fork** este repositório para a sua conta do GitHub.
-2. Desenvolva a solução no seu fork.
-3. Após finalizar, **abra um Pull Request (PR)** para este repositório.
-4. Aguarde o feedback da equipe.
+Chat em tempo real — solucao do desafio full stack.
 
-## **🎯 Requisitos do Desafio**
+Auth JWT, usuarios online, mensagens via SignalR e historico no Mongo. Dois servicos .NET (Auth + Chat), frontend Vue 3 + TypeScript, tudo sobe com Docker.
 
-### **1️⃣ Backend**
-Criar uma **API REST + WebSockets** utilizando **C# (.NET)** ou **Java (Spring Boot)** com as seguintes funcionalidades:
-- **Autenticação e Registro de Usuários**  
-  - Criar um endpoint para **login** e outro para **cadastro de usuários**.  
-  - Utilizar **JWT** para autenticação.  
-- **Listagem de Usuários Online**  
-  - Criar um endpoint que retorna os usuários conectados.  
-- **Mensagens em Tempo Real**  
-  - Implementar **WebSockets** para o envio e recebimento de mensagens.  
-  - Criar um **histórico de mensagens** (armazenar em MongoDB ou outro banco de sua escolha).  
+**Documentacao completa:** [docs/README.md](docs/README.md) (screenshots, arquitetura, como rodar)
 
----
+**Enunciado original:** [docs/DESAFIO.md](docs/DESAFIO.md)
 
-### **2️⃣ Frontend**
-Criar uma **aplicação web** utilizando **Vue.js** com três telas:
-- **Tela de Login**
-  - Input de **usuário e senha**.
-  - Botão para **cadastrar-se**.
-- **Tela de Usuários Disponíveis**
-  - Listagem dos usuários conectados.
-  - Clique no usuário para iniciar um chat.
-- **Tela de Conversa**
-  - Exibir **histórico de mensagens**.
-  - Permitir envio de mensagens em tempo real via **WebSockets**.
+## Preview
 
----
+| Landing | Usuarios online | Conversa | 
+|---------|-----------------|----------|
+| ![Landing](docs/screenshots/site-presentation.png) | ![Online](docs/screenshots/available-users.png) | ![Chat](docs/screenshots/chat.png) |
 
-### **3️⃣ Docker**
-Criar um **Dockerfile e um docker-compose.yml** para subir a aplicação de forma rápida.
+## Rodar em 1 comando
 
-- O **backend** deve rodar no **.NET Core** ou **Spring Boot**.
-- O **frontend** deve rodar no Vue.js
-- Banco de dados pode ser **MongoDB, PostgreSQL ou outro**.
-- Criar um **arquivo README.md** com instruções para rodar o projeto.
+```bash
+docker compose up --build
+```
 
----
+http://localhost:8080
 
-## **🛠 Tecnologias Sugeridas**
-### **Backend**
-✅ **C# com .NET Core** (ou) **Java 17+ com Spring Boot**  
-✅ **Autenticação com JWT**  
-✅ **WebSockets para mensagens em tempo real**  
-✅ **Banco de dados** (MongoDB, PostgreSQL, ou outro de sua escolha)  
-✅ **Docker para containerização**
+## Entregue
 
-### **Frontend**
-✅ **Vue.js**  
-✅ **Consumo de APIs via Axios ou Fetch**  
-✅ **Uso de WebSockets para chat em tempo real**  
+- Login/cadastro com JWT (Postgres)
+- Avatar de perfil (MinIO local / S3-compativel em prod)
+- Lista de quem esta conectado agora
+- Chat 1:1 com historico (Mongo + SignalR)
+- Indicador de mensagens nao lidas (badge + preview na lista)
+- Chat escalavel: Redis (backplane + presenca TTL) + **2 replicas** (`chat-a`/`chat-b`) + sticky nginx
+- Docker Compose + nginx
 
----
+## Stack
 
-## **📌 O que será avaliado?**
-✔ **Código bem estruturado e organizado**  
-✔ **Boas práticas de desenvolvimento** (Clean Code, SOLID, etc.)  
-✔ **Segurança na autenticação e API**  
-✔ **Uso correto de WebSockets**  
-✔ **Uso eficiente do banco de dados**  
-✔ **Documentação clara para rodar a aplicação**  
+Vue 3 · Tailwind · shadcn-vue · .NET 10 · PostgreSQL · MongoDB · RabbitMQ · Redis · SignalR · MinIO (S3)
 
+## Arquitetura
 
----
+```mermaid
+flowchart LR
+  Browser[Browser] --> Nginx[nginx]
 
-## ** ⏳ Prazo **
-- **5** dias.
+  Nginx -->|auth / avatar| Auth[Auth]
+  Nginx -->|chat / hub| ChatA[chat-a]
+  Nginx -->|chat / hub| ChatB[chat-b]
+
+  Auth --> Postgres[(Postgres)]
+  Auth -->|Put/Get object| MinIO[(MinIO)]
+  ChatA --> Mongo[(Mongo)]
+  ChatB --> Mongo
+  ChatA --> Rabbit[(RabbitMQ)]
+  ChatB --> Rabbit
+  ChatA --> Redis[(Redis)]
+  ChatB --> Redis
+```
+
+AWS, GCP e o fluxo de uma mensagem / avatar: [docs/diagrams-mermaid.md](docs/diagrams-mermaid.md).
+
+## Testes
+
+```bash
+dotnet test tests/Auth.Api.Tests
+dotnet test tests/Chat.Api.Tests
+```
+
+Ver [docs/testes.md](docs/testes.md) (Auth in-memory; Chat com `MONGO_TEST_URL` opcional).
+
+## CI
+
+GitHub Actions: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — build Auth/Chat, testes Auth + Chat (Mongo) e `npm run build`.
+
+Local (equivalente):
+
+```bash
+dotnet build services/auth/Auth.Api.csproj
+dotnet build services/chat/Chat.Api.csproj
+dotnet test tests/Auth.Api.Tests
+dotnet test tests/Chat.Api.Tests
+cd frontend && npm ci && npm run build
+```
+
+## Deploy (Terraform)
+
+Infra declarada em [`infra/`](infra/README.md):
+
+- [Google Cloud](infra/gcp/) — Compute Engine + Docker Compose
+- [AWS](infra/aws/) — EC2 + VPC + Elastic IP + Docker Compose
+
+## Escala horizontal — ponto critico que identifiquei
+
+Auth e Frontend sao **stateless**: sobem N replicas sem drama (ECS / Cloud Run).
+
+O gargalo e o **Chat + SignalR**. Sem store compartilhado, presenca e conexoes WebSocket ficariam **so na memoria do processo**. Com 2+ instancias isso quebraria:
+
+1. Usuario A no pod 1, B no pod 2
+2. `Clients.User(...)` no pod 1 nao veria B
+3. Online/offline inconsistente
+
+**Isso ja esta resolvido no compose atual** (nao e so plano):
+
+| Medida | No codigo / compose |
+|--------|---------------------|
+| **Redis backplane** (SignalR) | `AddStackExchangeRedis` |
+| **Presenca Redis + TTL 60s** | `RedisPresenceTracker` + heartbeat 20s (pod morto some sozinho) |
+| **2 replicas Chat** | `chat-a` + `chat-b` |
+| **Sticky** | nginx `ip_hash` (local); exemplos ALB / Cloud LB em `infra/` |
+| **RabbitMQ** | publish/consume entre qualquer replica |
+
+Como rodar e detalhes do compose: [docs/README.md](docs/README.md).
