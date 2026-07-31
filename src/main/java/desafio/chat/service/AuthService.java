@@ -1,7 +1,7 @@
 package desafio.chat.service;
 
 
-import desafio.chat.config.SecurityConfig;
+import desafio.chat.config.security.SecurityConfig;
 
 import desafio.chat.controller.dto.auth.AuthResponseDTO;
 import desafio.chat.controller.dto.auth.LoginRequestDTO;
