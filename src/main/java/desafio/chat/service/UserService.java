@@ -48,8 +48,21 @@ public class UserService {
         return repository.countByUserStatus(UserStatus.ONLINE);
     }
 
-    public void setOfflineUsers(User user){
+    public User setOfflineUsers(String email){
+        User user = repository.findByEmail(email).orElseThrow(()-> new UserNotFoundException("No user with email: "+email));
+        user.setUserStatus(UserStatus.OFFLINE);
+        repository.save(user);
 
+        return user;
+    }
+
+    public User setOnlineUser(String email){
+        User user = repository.findByEmail(email).orElseThrow(()-> new UserNotFoundException("No user with email: "+email));
+        user.setUserStatus(UserStatus.ONLINE);
+        user.setLastSeen(LocalDateTime.now());
+        repository.save(user);
+
+        return user;
     }
 
 }
