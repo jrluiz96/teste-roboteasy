@@ -2,7 +2,6 @@ package desafio.chat.config.event;
 
 import desafio.chat.controller.dto.websocket.UserPresenceDTO;
 import desafio.chat.entity.User;
-import desafio.chat.entity.enums.UserStatus;
 import desafio.chat.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,11 +28,14 @@ public class WebSocketEventListener {
 
         Principal principal = accessor.getUser();
 
-        if (principal!=null){
+        if (principal != null){
             String email = principal.getName();
-            User foundUser =userService.setOnlineUser(email);
+            User foundUser = userService.setOnlineUser(email);
 
-            messagingTemplate.convertAndSend("/topic/presence", new UserPresenceDTO(foundUser.getUuid(), foundUser.getEmail(), foundUser.getUserStatus()));
+            messagingTemplate.convertAndSend(
+                "/topic/presence", 
+                new UserPresenceDTO(foundUser.getUuid(), foundUser.getUsername(), foundUser.getEmail(), foundUser.getUserStatus())
+            );
         }
     }
 
@@ -43,11 +45,14 @@ public class WebSocketEventListener {
 
         Principal principal = accessor.getUser();
 
-        if (principal!=null){
+        if (principal != null){
             String email = principal.getName();
             User foundUser = userService.setOfflineUsers(email);
 
-            messagingTemplate.convertAndSend("/topic/presence", new UserPresenceDTO(foundUser.getUuid(), foundUser.getEmail(), foundUser.getUserStatus()));
+            messagingTemplate.convertAndSend(
+                "/topic/presence", 
+                new UserPresenceDTO(foundUser.getUuid(), foundUser.getUsername(), foundUser.getEmail(), foundUser.getUserStatus())
+            );
         }
     }
 }
